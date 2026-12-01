@@ -28,7 +28,7 @@
 
         <div class="post-content markdown-body">
           {{ .Site.Params.postHeaderContent | safeHTML }}
-          {{ .Content }}
+          {{ .Content | replaceRE "(↔|→)" `<span class="arrow">$1</span>` | safeHTML }}
         </div>
 
         <div class="row middle-xs">

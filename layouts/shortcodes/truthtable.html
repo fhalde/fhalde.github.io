@@ -1,0 +1,7 @@
+{{- /* Wraps a markdown table and renders True/False cells as green/red squares. Bold cells get an extra highlight. */ -}}
+{{- $html := .Page.RenderString (trim .Inner "\n") -}}
+{{- $html = replaceRE `<td([^>]*)>\s*<strong>(?:True|T)</strong>\s*</td>` `<td$1><span class="tt-pill tt-true tt-mark" title="True" aria-label="True">T</span></td>` $html -}}
+{{- $html = replaceRE `<td([^>]*)>\s*<strong>(?:False|F)</strong>\s*</td>` `<td$1><span class="tt-pill tt-false tt-mark" title="False" aria-label="False">F</span></td>` $html -}}
+{{- $html = replaceRE `<td([^>]*)>\s*(?:True|T)\s*</td>` `<td$1><span class="tt-pill tt-true" title="True" aria-label="True">T</span></td>` $html -}}
+{{- $html = replaceRE `<td([^>]*)>\s*(?:False|F)\s*</td>` `<td$1><span class="tt-pill tt-false" title="False" aria-label="False">F</span></td>` $html -}}
+<div class="truthtable">{{ $html | safeHTML }}</div>

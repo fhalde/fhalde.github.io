@@ -69,6 +69,62 @@
       font-weight: 600;
     }
 
+    .markdown-body .truthtable {
+      overflow-x: auto;
+    }
+
+    .markdown-body .truthtable th,
+    .markdown-body .truthtable td {
+      text-align: center;
+    }
+
+    .markdown-body .truthtable td {
+      padding: 0.35em 0.5em;
+    }
+
+    .markdown-body .tt-pill {
+      display: inline-block;
+      width: 1.8em;
+      height: 1.8em;
+      line-height: 1.8em;
+      border-radius: 2px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+
+    .markdown-body .tt-true {
+      background: #dafbe1;
+      color: #116329;
+      border: 1px solid #aceebb;
+    }
+
+    .markdown-body .tt-false {
+      background: #ffebe9;
+      color: #a40e26;
+      border: 1px solid #ffcecb;
+    }
+
+    .markdown-body .arrow {
+      font-size: 1.35em;
+      font-family: "IBM Plex Mono", "SF Mono", Menlo, Monaco, "Courier New", monospace;
+      font-weight: 300;
+      line-height: 1;
+      vertical-align: -0.08em;
+      display: inline-block;
+      transform: scale(1.3, 0.85);
+      margin: 0 0.15em;
+    }
+
+    /* inline code is 85% size, so match that outside code */
+    .markdown-body :not(code) > .arrow {
+      font-size: calc(1.35em * 0.85);
+    }
+
+    .markdown-body .tt-mark {
+      box-shadow: 0 0 0 2px currentColor;
+    }
+
     .markdown-body :not(pre) > code {
       color: #db222a;
       font-weight: 700;
@@ -85,7 +141,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Bungee+Shade&family=IBM+Plex+Mono:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bungee+Shade&family=IBM+Plex+Mono:wght@300;400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
     rel="stylesheet">
 
   {{ $noop := .WordCount }}

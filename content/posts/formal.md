@@ -13,13 +13,13 @@ In this post, we'll use a simple Python function to explore how ordinary program
 Consider a fairly ordinary piece of Python code that retrieves a user from a database, with a cache in front of it.
 
 ```python
-def get_user(user_id, nocache):
+def get_user(id, nocache):
     if not nocache:
-        user = cache.get(user_id)
+        user = cache.get(id)
         if user is not None:
             return user
 
-    return database.get(user_id)
+    return database.get(id)
 ```
 
 Suppose we want to verify that whenever `nocache` is true, the return value comes from a call to `database.get()`.
@@ -36,7 +36,7 @@ To understand why we're doing this, let's start with just the first two lines of
 
 ```python
 if not nocache:
-    user = cache.get(user_id)
+    user = cache.get(id)
 ```
 
 {{< truthtable >}}
@@ -121,13 +121,13 @@ Let's see if this can catch a bug.
 Suppose someone changes the implementation while refactoring the function.
 
 ```python
-def get_user(user_id, nocache):
-    user = cache.get(user_id)
+def get_user(id, nocache):
+    user = cache.get(id)
 
     if user is not None:
         return user
 
-    return database.get(user_id)
+    return database.get(id)
 ```
 
 The `nocache` parameter is no longer used.

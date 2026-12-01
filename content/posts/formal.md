@@ -34,9 +34,9 @@ Suppose we want to verify that whenever `nocache` is true, the return value come
 Let's begin by defining a few boolean variables to represent different aspects of our program's execution:
 
 - `N`: the value of **n**ocache.
-- `C`: whether the **c**ache is called (`cache.get()`).
+- `C`: whether the **c**ache is called.
 - `H`: whether the cache lookup is a **h**it, returning a non-None value.
-- `D`: whether the **d**atabase is called (`database.get()`).
+- `D`: whether the **d**atabase is called.
 - `R`: whether the **r**eturn value comes from the cache.
 
 To understand why we're doing this, let's start with just the first two lines of our function and examine the corresponding truth table:

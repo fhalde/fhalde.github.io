@@ -76,10 +76,29 @@
     .markdown-body .truthtable th,
     .markdown-body .truthtable td {
       text-align: center;
+      white-space: nowrap;
     }
 
     .markdown-body .truthtable td {
       padding: 0.35em 0.5em;
+    }
+
+    /* Narrow screens: tighten cells so more columns fit; the wrapper scrolls the rest. */
+    @media (max-width: 600px) {
+      .markdown-body .truthtable th,
+      .markdown-body .truthtable td {
+        padding: 0.3em 0.35em;
+      }
+
+      .markdown-body .truthtable th {
+        font-size: 0.85em;
+      }
+
+      .markdown-body .tt-pill {
+        width: 1.5em;
+        height: 1.5em;
+        line-height: 1.5em;
+      }
     }
 
     .markdown-body .tt-label {

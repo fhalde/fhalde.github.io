@@ -29,7 +29,7 @@ def get_user(id, nocache):
     return database.get(id)
 ```
 
-Suppose we want to verify that whenever `nocache` is true, the return value comes from a call to `database.get()`.
+Suppose we want to verify that the database is only ever called after the cache has been checked.
 
 Let's begin by defining a few boolean variables to represent different aspects of our program's execution:
 
@@ -88,26 +88,45 @@ We now have a logical representation of our program's possible executions, at a 
 
 Recall the property we want to verify:
 
-> **Whenever** the cache is bypassed, the returned value must originate from the database.
+> **Whenever** the database is consulted, the cache must have been checked first.
 
-Since `D` indicates that the database is consulted, we can express our requirement as:
+Since `D` indicates that the database is consulted and `C` that the cache is called, we can express our requirement as:
 
-`N → D` – If `nocache` is true, the database must be consulted.
+`D → C` – If the database is consulted, the cache must have been called.
 
 Rather than trying to establish that the requirement holds for every possible execution, let's look for an execution that violates it.
 
 The negation of our requirement is:
 
-`¬(N → D)`
+`¬(D → C)`
 
 We are interested in whether there exists an assignment that satisfies both the program and the violation of our requirement:
 
-`P ∧ ¬(N → D)`
+`P ∧ ¬(D → C)`
 
-Let's add a column for `¬(N → D)` to our truth table:
+Let's add a column for `¬(D → C)` to our truth table:
 
 {{< truthtable >}}
-| N | C | H | R | D | P | ¬(N → D) |
+| N | C | H | R | D | P | ¬(D → C) |
+|---|---|---|---|---|---|---|
+| F | T | F | F | T | T | F |
+| F | T | T | T | F | T | F |
+| **T** | **F** | **F** | **F** | **T** | **T** | **T** |
+| **T** | **F** | **T** | **F** | **T** | **T** | **T** |
+{{< /truthtable >}}
+
+The highlighted rows satisfy `P ∧ ¬(D → C)`: the database is consulted without the cache being called.
+
+This isn't a bug in our program, though. When `nocache` is true, skipping the cache is exactly what we want. Our requirement was too strong. What we actually meant is:
+
+`(D ∧ ¬N) → C` – If the database is consulted **and** `nocache` is **false**, the cache must have been called.
+
+Asking the question again:
+
+`P ∧ ¬((D ∧ ¬N) → C)`
+
+{{< truthtable >}}
+| N | C | H | R | D | P | ¬((D ∧ ¬N) → C) |
 |---|---|---|---|---|---|---|
 | F | T | F | F | T | T | F |
 | F | T | T | T | F | T | F |
@@ -115,13 +134,13 @@ Let's add a column for `¬(N → D)` to our truth table:
 | T | F | T | F | T | T | F |
 {{< /truthtable >}}
 
-`¬(N → D)` is false in every row where `P` holds, so `P ∧ ¬(N → D)` is unsatisfiable.
+`¬((D ∧ ¬N) → C)` is false in every row where `P` holds, so `P ∧ ¬((D ∧ ¬N) → C)` is unsatisfiable.
 
 We have established that our requirement holds for every execution represented by our model.
 
 More generally, given a formula `P` representing a program and a formula `Q` representing a requirement, verification amounts to checking whether `P ∧ ¬Q` is satisfiable.
 
-If it is not, then `P → Q` is valid – every assignment that satisfies our program also satisfies our requirement.
+If it is not, then `P → Q` – every assignment that satisfies our program also satisfies our requirement.
 
 ## Introducing a bug
 
@@ -131,36 +150,36 @@ Suppose someone changes the implementation while refactoring the function.
 
 ```python
 def get_user(id, nocache):
-    user = cache.get(id)
-
-    if user is not None:
-        return user
+    if nocache:
+        user = cache.get(id)
+        if user is not None:
+            return user
 
     return database.get(id)
 ```
 
-The `nocache` parameter is no longer used.
+The condition has been inverted: the cache is now consulted only when it should be bypassed. `nocache` is a confusing name afterall!
 
 Our mathematical representation changes accordingly:
 
-`P = C ∧ (R ↔ (C ∧ H)) ∧ (D ↔ ¬R)`
+`P = (C ↔ N) ∧ (R ↔ (C ∧ H)) ∧ (D ↔ ¬R)`
 
 Our truth table now looks like this:
 
 {{< truthtable >}}
-| N | C | H | R | D | P | ¬(N → D) |
+| N | C | H | R | D | P | ¬((D ∧ ¬N) → C) |
 |---|---|---|---|---|---|---|
-| F | T | F | F | T | T | F |
-| F | T | T | T | F | T | F |
+| **F** | **F** | **F** | **F** | **T** | **T** | **T** |
+| **F** | **F** | **T** | **F** | **T** | **T** | **T** |
 | T | T | F | F | T | T | F |
-| **T** | **T** | **T** | **T** | **F** | **T** | **T** |
+| T | T | T | T | F | T | F |
 {{< /truthtable >}}
 
 Asking the same question as before:
 
-`P ∧ ¬(N → D)`
+`P ∧ ¬((D ∧ ¬N) → C)`
 
-We now have a satisfying assignment, the highlighted row above, which is a counterexample to our requirement.
+We now have satisfying assignments, the highlighted rows above are a counterexample to our requirement.
 
 ## Where SAT solvers come in
 

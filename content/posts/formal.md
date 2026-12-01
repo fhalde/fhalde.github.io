@@ -173,7 +173,7 @@ Given a boolean formula, a SAT solver determines whether there exists an assignm
 The reason we need a solver becomes apparent as the number of variables grows.
 
 | Boolean variables | Possible assignments |
-|---|---:|
+|:---:|:---:|
 | 5 | 32 |
 | 10 | 1,024 |
 | 20 | 1,048,576 |

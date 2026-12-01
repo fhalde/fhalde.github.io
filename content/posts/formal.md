@@ -2,6 +2,13 @@
 title: "Understanding Formal Verification Through Truth Tables"
 date: 2026-11-20T11:52:32+01:00
 draft: true
+truthtableLabels:
+  N: nocache
+  C: cache call
+  H: hit
+  R: from cache
+  D: db call
+  P: program
 ---
 
 I find truth tables to be a particularly nice way of developing an intuition for formal verification without getting into the mechanics of it.
@@ -26,11 +33,11 @@ Suppose we want to verify that whenever `nocache` is true, the return value come
 
 Let's begin by defining a few boolean variables to represent different aspects of our program's execution:
 
-- `N`: the value of `nocache`.
-- `C`: whether `cache.get()` is invoked.
-- `H`: whether the cache lookup returns a non-None value.
-- `D`: whether `database.get()` is invoked.
-- `R`: whether the return value originates from the cache.
+- `N`: the value of **n**ocache.
+- `C`: whether the **c**ache is called (`cache.get()`).
+- `H`: whether the cache lookup is a **h**it, returning a non-None value.
+- `D`: whether the **d**atabase is called (`database.get()`).
+- `R`: whether the **r**eturn value comes from the cache.
 
 To understand why we're doing this, let's start with just the first two lines of our function and examine the corresponding truth table:
 
@@ -254,6 +261,6 @@ Here are the same three questions in SMT-LIB 2, the standard input format for SM
 
 In this post, we modelled function calls, where a return value comes from and numerical bounds. The same approach extends to the order in which operations happen, how often they happen, or the state of a resource: whether every acquired lock is released, whether every database mutation is preceded by authorization, whether sensitive data ever reaches a logger, or whether our code can satisfy the preconditions of a CVE in one of our dependencies.
 
-Being able to express a property is not the same as being able to prove it. Loops, recursion, concurrency, external systems and unbounded state make both the translation and the verification considerably harder, and some properties of arbitrary programs are undecidable.
+However, being able to express a property is not the same as being able to prove it. Loops, recursion, concurrency, external systems and unbounded state make both the translation and the verification considerably harder, and some properties of arbitrary programs are undecidable.
 
 We also derived every model by hand. A practical tool would need to automate that translation, rely on supplied specifications, or combine the two. Either way, the encoding matters as much as the solver: if the model leaves out a possible execution, we can end up proving something that isn't true of the code.

@@ -1,7 +1,18 @@
-{{- /* Wraps a markdown table and renders True/False cells as green/red squares. Bold cells get an extra highlight. */ -}}
+{{- /*
+  Wraps a markdown table and renders True/False cells as green/red squares.
+  Bold cells get an extra highlight.
+  Single-letter column headers get a small label underneath, taken from the
+  page's `truthtableLabels` front matter map (e.g. N: nocache).
+*/ -}}
 {{- $html := .Page.RenderString (trim .Inner "\n") -}}
 {{- $html = replaceRE `<td([^>]*)>\s*<strong>(?:True|T)</strong>\s*</td>` `<td$1><span class="tt-pill tt-true tt-mark" title="True" aria-label="True">T</span></td>` $html -}}
 {{- $html = replaceRE `<td([^>]*)>\s*<strong>(?:False|F)</strong>\s*</td>` `<td$1><span class="tt-pill tt-false tt-mark" title="False" aria-label="False">F</span></td>` $html -}}
 {{- $html = replaceRE `<td([^>]*)>\s*(?:True|T)\s*</td>` `<td$1><span class="tt-pill tt-true" title="True" aria-label="True">T</span></td>` $html -}}
 {{- $html = replaceRE `<td([^>]*)>\s*(?:False|F)\s*</td>` `<td$1><span class="tt-pill tt-false" title="False" aria-label="False">F</span></td>` $html -}}
+{{- with .Page.Params.truthtableLabels -}}
+  {{- range $k, $v := . -}}
+    {{- $letter := upper $k -}}
+    {{- $html = replaceRE (printf `<th([^>]*)>%s</th>` $letter) (printf `<th$1>%s<span class="tt-label">%s</span></th>` $letter (htmlEscape $v)) $html -}}
+  {{- end -}}
+{{- end -}}
 <div class="truthtable">{{ $html | safeHTML }}</div>

@@ -1,7 +1,7 @@
 ---
 title: "Understanding Formal Verification Through Truth Tables"
 date: 2026-11-20T11:52:32+01:00
-draft: true
+draft: false
 truthtableLabels:
   N: nocache
   C: cache call

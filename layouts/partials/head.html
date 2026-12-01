@@ -35,11 +35,18 @@
   <meta name="description" content="{{ default .Summary .Description | plainify }}" />
   {{- end }}
   <meta property="og:locale" content="{{ .Site.LanguageCode }}" />
-  {{- if .Params.album -}}
-  <meta property="og:image" content="{{ .Params.album }}" />
-  {{- else -}}
-  <meta property="og:image" content="{{ .Site.Params.favicon }}" />
-  {{ end }}
+  {{- if .Params.album }}
+  <meta property="og:image" content="{{ .Params.album | absURL }}" />
+  <meta name="twitter:image" content="{{ .Params.album | absURL }}" />
+  {{- else }}
+  <meta property="og:image" content="{{ "og.png" | absURL }}" />
+  <meta property="og:image:width" content="600" />
+  <meta property="og:image:height" content="600" />
+  <meta property="og:image:alt" content="FH" />
+  <meta name="twitter:image" content="{{ "og.png" | absURL }}" />
+  {{- end }}
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}" />
 
   {{ with resources.Get "css/index.css" | minify }}
     <style>{{ .Content | safeCSS }}</style>

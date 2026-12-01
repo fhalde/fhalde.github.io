@@ -3,12 +3,12 @@ title: "Understanding Formal Verification Through Truth Tables"
 date: 2026-11-20T11:52:32+01:00
 draft: false
 truthtableLabels:
-  N: nocache
-  C: cache call
-  H: hit
-  R: from cache
-  D: db call
-  P: program
+  "N": nocache
+  "C": cache call
+  "H": hit
+  "R": from cache
+  "D": db call
+  "P": program
 ---
 
 I find truth tables to be a particularly nice way of developing an intuition for formal verification without getting into the mechanics of it.

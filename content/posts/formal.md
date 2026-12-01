@@ -50,13 +50,13 @@ if not nocache:
 
 Only two of these assignments are consistent with our implementation. We can capture this relationship using the following expression:
 
-`C ↔ ¬N` – `cache.get()` is invoked "if and only if" `nocache` is false.
+`C ↔ ¬N` – `cache.get()` is invoked **if and only if** `nocache` is **false**.
 
 We can capture the remaining relationships in the same way:
 
-`R ↔ (C ∧ H)` – A value is returned from the cache "if and only if" the cache is consulted and the lookup returns a non-None value.
+`R ↔ (C ∧ H)` – A value is returned from the cache **if and only if** the cache is consulted **and** the lookup returns a non-None value.
 
-`D ↔ ¬R` – The database is consulted "if and only if" we haven't returned a cached value.
+`D ↔ ¬R` – The database is consulted **if and only if** we **haven't** returned a cached value.
 
 Combining these expressions, we obtain a formula that determines whether a given assignment is consistent with our program's behaviour:
 
@@ -73,17 +73,19 @@ Of the 32 possible assignments of these five variables, only four satisfy `P`:
 | T | F | T | F | T | T |
 {{< /truthtable >}}
 
+Every other assignment describes something our program cannot do, such as consulting the cache when `nocache` is true.
+
 We now have a boolean representation of our program's possible executions, at a level of abstraction suited to the properties we wish to verify.
 
 ## Verifying a property
 
 Recall the property we want to verify:
 
-> Whenever the cache is bypassed, the returned value must originate from the database.
+> **Whenever** the cache is bypassed, the returned value must originate from the database.
 
 Since `D` indicates that the database is consulted, we can express our requirement as:
 
-`N → D` – If `nocache` is true, the database must be consulted.
+`N → D` – **If** `nocache` is true, the database must be consulted.
 
 Rather than trying to establish that the requirement holds for every possible execution, let's look for an execution that violates it.
 

@@ -85,7 +85,7 @@ Recall the property we want to verify:
 
 Since `D` indicates that the database is consulted, we can express our requirement as:
 
-`N → D` – **If** `nocache` is true, the database must be consulted.
+`N → D` – If `nocache` is true, the database must be consulted.
 
 Rather than trying to establish that the requirement holds for every possible execution, let's look for an execution that violates it.
 
@@ -153,9 +153,7 @@ Asking the same question as before:
 
 `P ∧ ¬(N → D)`
 
-We now have a satisfying assignment, the highlighted row above: `N`, `C`, `H` and `R` are true, and `D` is false.
-
-This is a counterexample to our requirement.
+We now have a satisfying assignment, the highlighted row above, which is a counterexample to our requirement.
 
 ## Where SAT solvers come in
 

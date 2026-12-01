@@ -82,7 +82,7 @@ Of the 32 possible assignments of these five variables, only four satisfy `P`:
 
 Every other assignment describes something our program cannot do, such as consulting the cache when `nocache` is true.
 
-We now have a boolean representation of our program's possible executions, at a level of abstraction suited to the properties we wish to verify.
+We now have a logical representation of our program's possible executions, at a level of abstraction suited to the properties we wish to verify.
 
 ## Verifying a property
 

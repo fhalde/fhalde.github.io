@@ -55,7 +55,7 @@ if not nocache:
 | T | T | F | The cache should have been bypassed |
 {{< /truthtable >}}
 
-Only two of these assignments are consistent with our implementation. We can capture this as:
+Only two of these assignments are consistent with our implementation. If you've read Hillel Wayne's [Logic for Programmers](https://leanpub.com/logic), you'll recognise this as a biconditional:
 
 `C ↔ ¬N` – `cache.get()` is invoked **if and only if** `nocache` is **false**.
 

@@ -271,3 +271,12 @@ Here are the same three questions in SMT-LIB 2, the standard input format for SM
 In this post, we modelled function calls, return value origins and numerical bounds. We can also model the order and frequency of operations, the possible states of a resource, whether sensitive data can reach a logger, or whether our code can satisfy the preconditions of a CVE in a dependency.
 
 Things get considerably harder once we introduce loops, recursion, concurrency, external systems or unbounded state, and some properties of arbitrary programs are undecidable.
+
+Be careful what you ask for, though. I'll leave it as an exercise to the reader to prove that this function returns for every positive `n`:
+
+```python
+def normalize(n: int) -> int:
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3 * n + 1
+    return n
+```

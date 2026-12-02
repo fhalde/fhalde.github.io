@@ -223,7 +223,7 @@ We can now ask questions about it:
 - `P ∧ (R < 0)` – Can the returned delay be negative?
 - `P ∧ (A ≥ 0) ∧ (R < 0)` – If negative attempt numbers aren't valid inputs, can the returned delay still be negative?
 
-Our variables now range over infinitely many values, so a truth table is out of the question. SMT (Satisfiability Modulo Theories) solvers extend satisfiability solving to mathematical theories such as integer arithmetic, real arithmetic, arrays, strings and bit vectors.
+Our variables now range over infinitely many values, so a truth table is out of the question. SMT (Satisfiability Modulo Theories) solvers extend satisfiability solving to mathematical theories such as integer arithmetic, real arithmetic, arrays, strings, etc.
 
 Here are the same three questions in SMT-LIB 2, the standard input format for SMT solvers:
 

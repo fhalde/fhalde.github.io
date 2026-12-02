@@ -13,7 +13,7 @@ truthtableLabels:
 
 I find truth tables to be a particularly nice way of developing an intuition for formal verification without getting into the mechanics of it.
 
-In this post, we'll use a simple Python function to explore how ordinary program behaviour can be expressed as logical propositions and how those propositions can help us reason about correctness.
+Let's see how this works with a simple Python function.
 
 ## Modelling program behaviour
 
@@ -39,7 +39,7 @@ Let's begin by defining a few boolean variables to represent different aspects o
 - `D`: whether the **d**atabase is called.
 - `R`: whether the **r**eturn value comes from the cache.
 
-To understand why we're doing this, let's start with just the first two lines of our function and examine the corresponding truth table:
+To understand why we're doing this, let's look at the first two lines of our function:
 
 ```python
 if not nocache:
@@ -55,7 +55,7 @@ if not nocache:
 | T | T | F | The cache should have been bypassed |
 {{< /truthtable >}}
 
-Only two of these assignments are consistent with our implementation. We can capture this relationship using the following expression:
+Only two of these assignments are consistent with our implementation. We can capture this as:
 
 `C ↔ ¬N` – `cache.get()` is invoked **if and only if** `nocache` is **false**.
 
@@ -65,7 +65,7 @@ We can capture the remaining relationships in the same way:
 
 `D ↔ ¬R` – The database is consulted **if and only if** we **haven't** returned a cached value.
 
-Combining these expressions, we obtain a formula that determines whether a given assignment is consistent with our program's behaviour:
+Combining these expressions, we get a formula that determines whether a given assignment is consistent with our program's behaviour:
 
 `P = (C ↔ ¬N) ∧ (R ↔ (C ∧ H)) ∧ (D ↔ ¬R)`
 
@@ -82,7 +82,7 @@ Of the 32 possible assignments of these five variables, only four satisfy `P`:
 
 Every other assignment describes something our program cannot do, such as consulting the cache when `nocache` is true.
 
-We now have a logical representation of our program's possible executions, at a level of abstraction suited to the properties we wish to verify.
+We now have a logical representation of what our program can and cannot do.
 
 ## Verifying a property
 
@@ -94,13 +94,7 @@ Since `D` indicates that the database is consulted and `C` that the cache is cal
 
 `D → C` – If the database is consulted, the cache must have been called.
 
-Rather than trying to establish that the requirement holds for every possible execution, let's look for an execution that violates it.
-
-The negation of our requirement is:
-
-`¬(D → C)`
-
-We are interested in whether there exists an assignment that satisfies both the program and the violation of our requirement:
+Rather than proving that the requirement holds for every execution, we look for one that violates it: an assignment that satisfies both the program and the negation of the requirement.
 
 `P ∧ ¬(D → C)`
 
@@ -136,17 +130,15 @@ Asking the question again:
 
 `¬((D ∧ ¬N) → C)` is false in every row where `P` holds, so `P ∧ ¬((D ∧ ¬N) → C)` is unsatisfiable.
 
-We have established that our requirement holds for every execution represented by our model.
+We've shown that our requirement holds for every execution represented by our model.
 
-More generally, given a formula `P` representing a program and a formula `Q` representing a requirement, verification amounts to checking whether `P ∧ ¬Q` is satisfiable.
+In general, given a formula `P` representing a program and a formula `Q` representing a requirement, verification amounts to checking whether `P ∧ ¬Q` is satisfiable.
 
 If it is not, then `P → Q` – every assignment that satisfies our program also satisfies our requirement.
 
 ## Introducing a bug
 
-Let's see if this can catch a bug.
-
-Suppose someone changes the implementation while refactoring the function.
+Now suppose someone refactors the function and gets a condition wrong:
 
 ```python
 def get_user(id, nocache):
@@ -158,9 +150,9 @@ def get_user(id, nocache):
     return database.get(id)
 ```
 
-The condition has been inverted: the cache is now consulted only when it should be bypassed. `nocache` is a confusing name afterall!
+The condition has been inverted: the cache is now consulted only when it should be bypassed. `nocache` is a confusing name after all!
 
-Our mathematical representation changes accordingly:
+Our model becomes:
 
 `P = (C ↔ N) ∧ (R ↔ (C ∧ H)) ∧ (D ↔ ¬R)`
 
@@ -179,17 +171,13 @@ Asking the same question as before:
 
 `P ∧ ¬((D ∧ ¬N) → C)`
 
-We now have satisfying assignments, the highlighted rows above are a counterexample to our requirement.
+The highlighted rows are counterexamples to our requirement.
 
 ## Where SAT solvers come in
 
-So far, we've been constructing truth tables and manually searching for assignments that satisfy our expressions.
+What we've been doing by hand is the boolean satisfiability problem, or SAT: given a boolean formula, is there an assignment that makes it true? A SAT solver answers that question for us.
 
-This is essentially the boolean satisfiability problem, commonly referred to as SAT.
-
-Given a boolean formula, a SAT solver determines whether there exists an assignment of variables that makes the formula true.
-
-The reason we need a solver becomes apparent as the number of variables grows.
+Now imagine doing this with 50 variables.
 
 | Boolean variables | Possible assignments |
 |:---:|:---:|
@@ -201,7 +189,7 @@ The reason we need a solver becomes apparent as the number of variables grows.
 
 ## Going beyond boolean variables
 
-There is no particular reason to restrict our mathematical representation to booleans either.
+We aren't limited to booleans.
 
 Consider a function that calculates the delay between retry attempts.
 
@@ -278,8 +266,6 @@ Here are the same three questions in SMT-LIB 2, the standard input format for SM
 
 ## Closing thoughts
 
-In this post, we modelled function calls, where a return value comes from and numerical bounds. The same approach extends to the order in which operations happen, how often they happen, or the state of a resource: whether every acquired lock is released, whether every database mutation is preceded by authorization, whether sensitive data ever reaches a logger, or whether our code can satisfy the preconditions of a CVE in one of our dependencies.
+In this post, we modelled function calls, return value origins and numerical bounds. We can also model the order and frequency of operations, the possible states of a resource, whether sensitive data can reach a logger, or whether our code can satisfy the preconditions of a CVE in a dependency.
 
-However, being able to express a property is not the same as being able to prove it. Loops, recursion, concurrency, external systems and unbounded state make both the translation and the verification considerably harder, and some properties of arbitrary programs are undecidable.
-
-We also derived every model by hand. A practical tool would need to automate that translation, rely on supplied specifications, or combine the two. Either way, the encoding matters as much as the solver: if the model leaves out a possible execution, we can end up proving something that isn't true of the code.
+Things get considerably harder once we introduce loops, recursion, concurrency, external systems or unbounded state, and some properties of arbitrary programs are undecidable.

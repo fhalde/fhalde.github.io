@@ -80,6 +80,8 @@ Of the 32 possible assignments of these five variables, only four satisfy `P`:
 | T | F | T | F | T | T |
 {{< /truthtable >}}
 
+You can [try this out yourself](https://web.stanford.edu/class/cs103/tools/truth-table-tool/index.html) by pasting the boolean expression for `P`.
+
 Every other assignment describes something our program cannot do, such as consulting the cache when `nocache` is true.
 
 We now have a logical representation of what our program can and cannot do.
